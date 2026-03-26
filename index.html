@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Progress OpenEdge Order Management System - JSON Integration</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            padding: 30px;
+        }
+
+        .section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            font-family: monospace;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            margin-right: 10px;
+            margin-top: 10px;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .data-table th, .data-table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+
+        .data-table th {
+            background: #667eea;
+            color: white;
+        }
+
+        .data-table tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .json-viewer {
+            background: #2d3748;
+            color: #68d391;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 12px;
+            overflow-x: auto;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #ddd;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            background: #f0f0f0;
+            border: none;
+            margin-right: 5px;
+            border-radius: 5px 5px 0 0;
+        }
+
+        .tab.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏢 Progress OpenEdge Order Management System</h1>
+            <p>Complete JSON Integration with REST API Simulation</p>
+        </div>
+
+        <div class="content">
+            <!-- Left Column - Data Entry -->
+            <div>
+                <div class="section">
+                    <h2>📝 Customer Management</h2>
+                    <div class="form-group">
+                        <label>Customer Name:</label>
+                        <input type="text" id="custName" placeholder="Enter customer name">
+                    </div>
+                    <div class="form-group">
+                        <label>Email:</label>
+                        <input type="email" id="custEmail" placeholder="Enter email">
+                    </div>
+                    <div class="form-group">
+                        <label>Phone:</label>
+                        <input type="text" id="custPhone" placeholder="Enter phone number">
+                    </div>
+                    <button onclick="createCustomer()">✅ Create Customer</button>
+                    <button onclick="refreshData()">🔄 Refresh Data</button>
+                </div>
+
+                <div class="section">
+                    <h2>🛒 Order Management</h2>
+                    <div class="form-group">
+                        <label>Select Customer:</label>
+                        <select id="orderCustomer"></select>
+                    </div>
+                    <button onclick="createOrder()">📦 Create New Order</button>
+                </div>
+
+                <div class="section">
+                    <h2>➕ Add Items to Order</h2>
+                    <div class="form-group">
+                        <label>Select Order:</label>
+                        <select id="itemOrder"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Item Name:</label>
+                        <input type="text" id="itemName" placeholder="Item name">
+                    </div>
+                    <div class="form-group">
+                        <label>Quantity:</label>
+                        <input type="number" id="itemQty" value="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Unit Price:</label>
+                        <input type="number" id="itemPrice" step="0.01" value="0.00">
+                    </div>
+                    <button onclick="addItem()">➕ Add Item</button>
+                </div>
+
+                <div class="section">
+                    <h2>🌐 API Integration (Simulated)</h2>
+                    <div class="form-group">
+                        <label>Select Order for API:</label>
+                        <select id="apiOrder"></select>
+                    </div>
+                    <button onclick="sendToAPI()">📡 Send to External API</button>
+                    <button onclick="testAPIConnection()">🔌 Test API Connection</button>
+                </div>
+            </div>
+
+            <!-- Right Column - Data Display -->
+            <div>
+                <div class="section">
+                    <div class="tabs">
+                        <button class="tab active" onclick="switchTab('customers')">👥 Customers</button>
+                        <button class="tab" onclick="switchTab('orders')">📋 Orders</button>
+                        <button class="tab" onclick="switchTab('items')">📦 Items</button>
+                        <button class="tab" onclick="switchTab('json')">🔍 JSON Explorer</button>
+                    </div>
+
+                    <div id="customers" class="tab-content active">
+                        <h3>Customer List</h3>
+                        <div id="customerList"></div>
+                    </div>
+
+                    <div id="orders" class="tab-content">
+                        <h3>Order List</h3>
+                        <div id="orderList"></div>
+                    </div>
+
+                    <div id="items" class="tab-content">
+                        <h3>Order Items</h3>
+                        <select id="viewOrderItems" onchange="displayOrderItems()">
+                            <option value="">Select Order</option>
+                        </select>
+                        <div id="itemList"></div>
+                    </div>
+
+                    <div id="json" class="tab-content">
+                        <h3>JSON Data Explorer</h3>
+                        <div class="form-group">
+                            <label>Select Order to View JSON:</label>
+                            <select id="jsonOrderSelect" onchange="displayOrderJSON()">
+                                <option value="">Select Order</option>
+                            </select>
+                        </div>
+                        <div id="jsonDisplay" class="json-viewer"></div>
+                    </div>
+                </div>
+
+                <div id="statusMessage" class="status"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // Progress OpenEdge ABL Logic Simulation
+        // Database Tables and Business Logic
+        // ============================================
+
+        // Database Tables (Simulated)
+        let database = {
+            customers: [],
+            orders: [],
+            items: []
+        };
+
+        // Initialize with sample data
+        function initializeDatabase() {
+            // Sample customers
+            database.customers = [
+                { CustomerID: 1, Name: "John Doe", Email: "john@example.com", Phone: "555-0101" },
+                { CustomerID: 2, Name: "Jane Smith", Email: "jane@example.com", Phone: "555-0102" }
+            ];
+
+            // Sample orders
+            database.orders = [
+                { OrderID: 1001, CustomerID: 1, OrderDate: "2024-01-15", Amount: 149.99, Status: "Pending" },
+                { OrderID: 1002, CustomerID: 2, OrderDate: "2024-01-16", Amount: 299.99, Status: "Confirmed" }
+            ];
+
+            // Sample items
+            database.items = [
+                { ItemID: 1, OrderID: 1001, ItemName: "Laptop", Quantity: 1, Price: 999.99 },
+                { ItemID: 2, OrderID: 1001, ItemName: "Mouse", Quantity: 2, Price: 25.00 },
+                { ItemID: 3, OrderID: 1002, ItemName: "Monitor", Quantity: 1, Price: 299.99 }
+            ];
+
+            // Ensure IDs are sequential
+            if (database.customers.length > 0) {
+                window.nextCustomerID = Math.max(...database.customers.map(c => c.CustomerID)) + 1;
+            } else {
+                window.nextCustomerID = 1;
+            }
+            
+            if (database.orders.length > 0) {
+                window.nextOrderID = Math.max(...database.orders.map(o => o.OrderID)) + 1;
+            } else {
+                window.nextOrderID = 1001;
+            }
+            
+            if (database.items.length > 0) {
+                window.nextItemID = Math.max(...database.items.map(i => i.ItemID)) + 1;
+            } else {
+                window.nextItemID = 1;
+            }
+        }
+
+        // ============================================
+        // Customer Management Functions
+        // ============================================
+
+        // Create New Customer (Progress ABL equivalent)
+        function createCustomer() {
+            const name = document.getElementById('custName').value.trim();
+            const email = document.getElementById('custEmail').value.trim();
+            const phone = document.getElementById('custPhone').value.trim();
+
+            if (!name || !email || !phone) {
+                showStatus('Please fill in all customer fields', 'error');
+                return;
+            }
+
+            try {
+                const customerID = window.nextCustomerID++;
+                const newCustomer = {
+                    CustomerID: customerID,
+                    Name: name,
+                    Email: email,
+                    Phone: phone
+                };
+
+                database.customers.push(newCustomer);
+                refreshData();
+                clearCustomerForm();
+                showStatus(`Customer created successfully! ID: ${customerID}`, 'success');
+                
+                // Log to console (simulating ABL logging)
+                console.log(`[Progress ABL] Customer created: ${JSON.stringify(newCustomer)}`);
+            } catch (error) {
+                showStatus(`Error creating customer: ${error.message}`, 'error');
+            }
+        }
+
+        // Get Customer by ID
+        function getCustomer(customerID) {
+            return database.customers.find(c => c.CustomerID === parseInt(customerID));
+        }
+
+        // Validate Customer
+        function validateCustomer(customerID) {
+            return database.customers.some(c => c.CustomerID === parseInt(customerID));
+        }
+
+        // ============================================
+        // Order Management Functions
+        // ============================================
+
+        // Create New Order
+        function createOrder() {
+            const customerSelect = document.getElementById('orderCustomer');
+            const customerID = customerSelect.value;
+
+            if (!customerID) {
+                showStatus('Please select a customer', 'error');
+                return;
+            }
+
+            try {
+                const orderID = window.nextOrderID++;
+                const newOrder = {
+                    OrderID: orderID,
+                    CustomerID: parseInt(customerID),
+                    OrderDate: new Date().toISOString().split('T')[0],
+                    Amount: 0,
+                    Status: "Pending"
+                };
+
+                database.orders.push(newOrder);
+                refreshData();
+                showStatus(`Order created successfully! Order ID: ${orderID}`, 'success');
+                
+                console.log(`[Progress ABL] Order created: ${JSON.stringify(newOrder)}`);
+            } catch (error) {
+                showStatus(`Error creating order: ${error.message}`, 'error');
+            }
+        }
+
+        // Add Item to Order
+        function addItem() {
+            const orderSelect = document.getElementById('itemOrder');
+            const orderID = orderSelect.value;
+            const itemName = document.getElementById('itemName').value.trim();
+            const quantity = parseInt(document.getElementById('itemQty').value);
+            const price = parseFloat(document.getElementById('itemPrice').value);
+
+            if (!orderID || !itemName || !quantity || !price) {
+                showStatus('Please fill in all item fields', 'error');
+                return;
+            }
+
+            try {
+                // Validate order exists and is pending
+                const order = database.orders.find(o => o.OrderID === parseInt(orderID));
+                if (!order) {
+                    showStatus('Order not found', 'error');
+                    return;
+                }
+
+                if (order.Status !== "Pending") {
+                    showStatus(`Cannot add items to order with status: ${order.Status}`, 'error');
+                    return;
+                }
+
+                const itemID = window.nextItemID++;
+                const newItem = {
+                    ItemID: itemID,
+                    OrderID: parseInt(orderID),
+                    ItemName: itemName,
+                    Quantity: quantity,
+                    Price: price
+                };
+
+                database.items.push(newItem);
+                
+                // Recalculate order total
+                recalculateOrderTotal(parseInt(orderID));
+                
+                refreshData();
+                clearItemForm();
+                showStatus(`Item added successfully! Item ID: ${itemID}`, 'success');
+                
+                console.log(`[Progress ABL] Item added: ${JSON.stringify(newItem)}`);
+            } catch (error) {
+                showStatus(`Error adding item: ${error.message}`, 'error');
+            }
+        }
+
+        // Recalculate Order Total
+        function recalculateOrderTotal(orderID) {
+            const orderItems = database.items.filter(i => i.OrderID === orderID);
+            const total = orderItems.reduce((sum, item) => sum + (item.Quantity * item.Price), 0);
+            
+            const order = database.orders.find(o => o.OrderID === orderID);
+            if (order) {
+                order.Amount = total;
+                console.log(`[Progress ABL] Order ${orderID} total recalculated: ${total}`);
+            }
+        }
+
+        // Update Order Status
+        function updateOrderStatus(orderID, status) {
+            const order = database.orders.find(o => o.OrderID === parseInt(orderID));
+            if (order) {
+                order.Status = status;
+                refreshData();
+                console.log(`[Progress ABL] Order ${orderID} status updated to: ${status}`);
+                return true;
+            }
+            return false;
+        }
+
+        // ============================================
+        // JSON Processing Functions
+        // ============================================
+
+        // Generate Order JSON (Progress OpenEdge JSON generation)
+        function generateOrderJSON(orderID) {
+            const order = database.orders.find(o => o.OrderID === parseInt(orderID));
+            if (!order) {
+                showStatus('Order not found', 'error');
+                return null;
+            }
+
+            const customer = getCustomer(order.CustomerID);
+            const items = database.items.filter(i => i.OrderID === parseInt(orderID));
+
+            const orderJSON = {
+                order_id: order.OrderID,
+                customer_id: order.CustomerID,
+                customer_name: customer ? customer.Name : "Unknown",
+                order_date: order.OrderDate,
+                total_amount: order.Amount,
+                status: order.Status,
+                items: items.map(item => ({
+                    item_name: item.ItemName,
+                    quantity: item.Quantity,
+                    unit_price: item.Price,
+                    line_total: item.Quantity * item.Price
+                }))
+            };
+
+            console.log(`[Progress ABL] Generated JSON for order ${orderID}:`, orderJSON);
+            return orderJSON;
+        }
+
+        // Parse and Save Order JSON (Progress OpenEdge JSON parsing)
+        function parseAndSaveOrderJSON(jsonString) {
+            try {
+                const orderData = JSON.parse(jsonString);
+                
+                // Validate customer exists
+                if (!validateCustomer(orderData.customer_id)) {
+                    showStatus(`Invalid customer ID: ${orderData.customer_id}`, 'error');
+                    return null;
+                }
+
+                // Create order
+                const orderID = window.nextOrderID++;
+                const newOrder = {
+                    OrderID: orderID,
+                    CustomerID: orderData.customer_id,
+                    OrderDate: orderData.order_date || new Date().toISOString().split('T')[0],
+                    Amount: 0,
+                    Status: orderData.status || "Pending"
+                };
+
+                database.orders.push(newOrder);
+
+                // Add items
+                if (orderData.items && Array.isArray(orderData.items)) {
+                    orderData.items.forEach(itemData => {
+                        const itemID = window.nextItemID++;
+                        const newItem = {
+                            ItemID: itemID,
+                            OrderID: orderID,
+                            ItemName: itemData.item_name,
+                            Quantity: itemData.quantity,
+                            Price: itemData.unit_price
+                        };
+                        database.items.push(newItem);
+                    });
+                }
+
+                // Recalculate total
+                recalculateOrderTotal(orderID);
+                refreshData();
+                
+                console.log(`[Progress ABL] Order created from JSON. Order ID: ${orderID}`);
+                showStatus(`Order created from JSON successfully! Order ID: ${orderID}`, 'success');
+                return orderID;
+            } catch (error) {
+                showStatus(`Error parsing JSON: ${error.message}`, 'error');
+                return null;
+            }
+        }
+
+        // Create Response JSON (API response simulation)
+        function createResponseJSON(orderID, status, message) {
+            return {
+                order_id: parseInt(orderID),
+                status: status,
+                message: message,
+                timestamp: new Date().toISOString().replace('T', ' ').substring(0, 19)
+            };
+        }
+
+        // ============================================
+        // API Integration Functions
+        // ============================================
+
+        // Simulated External API URL
+        const API_URL = "https://api.example.com/orders";
+
+        // Send Order to External API (Simulated)
+        function sendToAPI() {
+            const orderSelect = document.getElementById('apiOrder');
+            const orderID = orderSelect.value;
+
+            if (!orderID) {
+                showStatus('Please select an order', 'error');
+                return;
+            }
+
+            showStatus('Sending order to API...', 'info');
+            
+            // Simulate API call with timeout
+            setTimeout(() => {
+                try {
+                    const orderJSON = generateOrderJSON(orderID);
+                    
+                    if (!orderJSON) {
+                        showStatus('Failed to generate order JSON', 'error');
+                        return;
+                    }
+
+                    // Simulate API response
+                    const apiResponse = createResponseJSON(orderID, "Confirmed", "Order processed successfully");
+                    
+                    // Update order status based on API response
+                    if (apiResponse.status === "Confirmed") {
+                        updateOrderStatus(orderID, "Confirmed");
+                        showStatus(`✅ Order confirmed by API! ${apiResponse.message}`, 'success');
+                    } else {
+                        updateOrderStatus(orderID, "Failed");
+                        showStatus(`❌ Order processing failed: ${apiResponse.message}`, 'error');
+                    }
+                    
+                    // Log API transaction
+                    logAPITransaction(orderID, orderJSON, apiResponse);
+                    
+                    // Display API response
+                    document.getElementById('jsonDisplay').innerHTML = 
+                        `<strong>API Request:</strong><br>${JSON.stringify(orderJSON, null, 2)}<br><br>
+                         <strong>API Response:</strong><br>${JSON.stringify(apiResponse, null, 2)}`;
+                    
+                } catch (error) {
+                    updateOrderStatus(orderID, "API Error");
+                    showStatus(`API call failed: ${error.message}`, 'error');
+                    logAPITransaction(orderID, null, null, error.message);
+                }
+            }, 1000);
+        }
+
+        // Test API Connection
+        function testAPIConnection() {
+            showStatus('Testing API connection...', 'info');
+            
+            setTimeout(() => {
+                const testResponse = {
+                    status: "success",
+                    message: "API connection successful",
+                    timestamp: new Date().toISOString()
+                };
+                
+                showStatus(`✅ API connection test: ${testResponse.message}`, 'success');
+                console.log('[API Test] Connection successful');
+            }, 500);
+        }
+
+        // Log API Transactions
+        function logAPITransaction(orderID, request, response, error = null) {
+            const logEntry = {
+                timestamp: new Date().toISOString(),
+                order_id: orderID,
+                request: request,
+                response: response,
+                error: error
+            };
+            
+            console.log('[API Transaction Log]', logEntry);
+            
+            // In a real application, this would write to a file or database
+            showStatus(`API transaction logged for Order #${orderID}`, 'info');
+        }
+
+        // ============================================
+        // UI Rendering Functions
+        // ============================================
+
+        // Refresh all UI components
+        function refreshData() {
+            renderCustomerList();
+            renderOrderList();
+            renderOrderItemsSelect();
+            renderJSONOrderSelect();
+            populateDropdowns();
+            displayOrderItems();
+            showStatus('Data refreshed successfully', 'success');
+        }
+
+        // Render Customer List
+        function renderCustomerList() {
+            const container = document.getElementById('customerList');
+            if (database.customers.length === 0) {
+                container.innerHTML = '<p>No customers found.</p>';
+                return;
+            }
+
+            let html = '<table class="data-table">';
+            html += '<thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th></tr></thead><tbody>';
+            database.customers.forEach(customer => {
+                html += `<tr>
+                            <td>${customer.CustomerID}</td>
+                            <td>${escapeHtml(customer.Name)}</td>
+                            <td>${escapeHtml(customer.Email)}</td>
+                            <td>${escapeHtml(customer.Phone)}</td>
+                         </tr>`;
+            });
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        // Render Order List
+        function renderOrderList() {
+            const container = document.getElementById('orderList');
+            if (database.orders.length === 0) {
+                container.innerHTML = '<p>No orders found.</p>';
+                return;
+            }
+
+            let html = '<table class="data-table">';
+            html += '<thead><tr><th>Order ID</th><th>Customer ID</th><th>Order Date</th><th>Amount</th><th>Status</th></tr></thead><tbody>';
+            database.orders.forEach(order => {
+                const customer = getCustomer(order.CustomerID);
+                html += `<tr>
+                            <td>${order.OrderID}</td>
+                            <td>${order.CustomerID} (${customer ? customer.Name : 'Unknown'})</td>
+                            <td>${order.OrderDate}</td>
+                            <td>$${order.Amount.toFixed(2)}</td>
+                            <td><span style="color: ${order.Status === 'Confirmed' ? 'green' : order.Status === 'Pending' ? 'orange' : 'red'}">${order.Status}</span></td>
+                         </tr>`;
+            });
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        // Render Order Items Selector
+        function renderOrderItemsSelect() {
+            const select = document.getElementById('viewOrderItems');
+            let html = '<option value="">Select Order</option>';
+            database.orders.forEach(order => {
+                html += `<option value="${order.OrderID}">Order #${order.OrderID} - ${order.Status}</option>`;
+            });
+            select.innerHTML = html;
+        }
+
+        // Render JSON Order Selector
+        function renderJSONOrderSelect() {
+            const select = document.getElementById('jsonOrderSelect');
+            let html = '<option value="">Select Order</option>';
+            database.orders.forEach(order => {
+                html += `<option value="${order.OrderID}">Order #${order.OrderID} - $${order.Amount.toFixed(2)}</option>`;
+            });
+            select.innerHTML = html;
+        }
+
+        // Display Order Items
+        function displayOrderItems() {
+            const select = document.getElementById('viewOrderItems');
+            const orderID = select.value;
+            const container = document.getElementById('itemList');
+
+            if (!orderID) {
+                container.innerHTML = '<p>Select an order to view items.</p>';
+                return;
+            }
+
+            const items = database.items.filter(i => i.OrderID === parseInt(orderID));
+            if (items.length === 0) {
+                container.innerHTML = '<p>No items found for this order.</p>';
+                return;
+            }
+
+            let html = '<table class="data-table">';
+            html += '<thead><tr><th>Item Name</th><th>Quantity</th><th>Unit Price</th><th>Line Total</th></tr></thead><tbody>';
+            items.forEach(item => {
+                const lineTotal = item.Quantity * item.Price;
+                html += `<tr>
+                            <td>${escapeHtml(item.ItemName)}</td>
+                            <td>${item.Quantity}</td>
+                            <td>$${item.Price.toFixed(2)}</td>
+                            <td>$${lineTotal.toFixed(2)}</td>
+                         </tr>`;
+            });
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        // Display Order JSON
+        function displayOrderJSON() {
+            const select = document.getElementById('jsonOrderSelect');
+            const orderID = select.value;
+            const container = document.getElementById('jsonDisplay');
+
+            if (!orderID) {
+                container.innerHTML = 'Select an order to view JSON data';
+                return;
+            }
+
+            const orderJSON = generateOrderJSON(orderID);
+            container.innerHTML = `<pre style="margin:0;color:#68d391;">${JSON.stringify(orderJSON, null, 2)}</pre>`;
+        }
+
+        // Populate all dropdowns
+        function populateDropdowns() {
+            // Order customer dropdown
+            const orderCustomer = document.getElementById('orderCustomer');
+            let html = '<option value="">Select Customer</option>';
+            database.customers.forEach(customer => {
+                html += `<option value="${customer.CustomerID}">${customer.Name} (ID: ${customer.CustomerID})</option>`;
+            });
+            orderCustomer.innerHTML = html;
+
+            // Item order dropdown
+            const itemOrder = document.getElementById('itemOrder');
+            html = '<option value="">Select Order</option>';
+            database.orders.forEach(order => {
+                html += `<option value="${order.OrderID}">Order #${order.OrderID} - ${order.Status}</option>`;
+            });
+            itemOrder.innerHTML = html;
+
+            // API order dropdown
+            const apiOrder = document.getElementById('apiOrder');
+            html = '<option value="">Select Order</option>';
+            database.orders.forEach(order => {
+                html += `<option value="${order.OrderID}">Order #${order.OrderID} - $${order.Amount.toFixed(2)}</option>`;
+            });
+            apiOrder.innerHTML = html;
+        }
+
+        // Clear forms
+        function clearCustomerForm() {
+            document.getElementById('custName').value = '';
+            document.getElementById('custEmail').value = '';
+            document.getElementById('custPhone').value = '';
+        }
+
+        function clearItemForm() {
+            document.getElementById('itemName').value = '';
+            document.getElementById('itemQty').value = '1';
+            document.getElementById('itemPrice').value = '0.00';
+        }
+
+        // Show status message
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('statusMessage');
+            statusDiv.className = `status ${type}`;
+            statusDiv.innerHTML = message;
+            statusDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                statusDiv.style.display = 'none';
+            }, 3000);
+        }
+
+        // Tab switching
+        function switchTab(tabName) {
+            const tabs = document.querySelectorAll('.tab-content');
+            const tabButtons = document.querySelectorAll('.tab');
+            
+            tabs.forEach(tab => tab.classList.remove('active'));
+            tabButtons.forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Utility function to escape HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Initialize JSON Explorer with sample data
+        function initJSONExplorer() {
+            const sampleOrderJSON = {
+                order_id: 1001,
+                customer_id: 1,
+                customer_name: "John Doe",
+                order_date: "2024-01-15",
+                total_amount: 1049.99,
+                status: "Pending",
+                items: [
+                    { item_name: "Laptop", quantity: 1, unit_price: 999.99, line_total: 999.99 },
+                    { item_name: "Mouse", quantity: 2, unit_price: 25.00, line_total: 50.00 }
+                ]
+            };
+            
+            console.log('[Progress OpenEdge] Sample JSON structure:', sampleOrderJSON);
+        }
+
+        // ============================================
+        // Application Initialization
+        // ============================================
+
+        function init() {
+            initializeDatabase();
+            refreshData();
+            initJSONExplorer();
+            showStatus('Order Management System Ready - Progress OpenEdge with JSON Integration', 'success');
+            console.log('[Progress OpenEdge] Application initialized with JSON integration');
+        }
+
+        // Start the application
+        init();
+    </script>
+</body>
+</html>
